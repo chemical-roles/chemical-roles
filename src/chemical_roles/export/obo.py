@@ -58,7 +58,7 @@ def iter_terms(*, use_inferred: bool, use_sub_roles: bool) -> Iterable[Term]:
         target_id,
         target_name,
     ) in it:
-        source = Reference(prefix=source_db.upper(), identifier=source_id)
+        source = Reference(prefix=source_db.upper(), identifier=source_id, name=source_name)
         term = ref_term.get(source)
         if term is None:
             term = ref_term[source] = Term(reference=source)

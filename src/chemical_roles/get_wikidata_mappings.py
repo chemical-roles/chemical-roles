@@ -34,7 +34,7 @@ def _get_results(endpoint_url: str, query: str) -> dict[str, Any]:
     sparql = SPARQLWrapper(endpoint_url)
     sparql.setQuery(query)
     sparql.setReturnFormat(JSON)
-    return sparql.query().convert()
+    return sparql.query().convert()  # type:ignore
 
 
 @click.command()
@@ -50,7 +50,7 @@ def main() -> None:
             sep="\t",
             file=file,
         )
-        protein_results = _get_results(WIKIDATA_ENDPOINT_URL, protein_query)
+        protein_results_raw = _get_results(WIKIDATA_ENDPOINT_URL, protein_query)
         protein_results = (
             (
                 int(result["hgnc_id"]["value"]),
@@ -59,7 +59,7 @@ def main() -> None:
                 result["uniprot_id"]["value"],
                 result["protein"]["value"].split("/")[-1],
             )
-            for result in protein_results["results"]["bindings"]
+            for result in protein_results_raw["results"]["bindings"]
         )
         for result in sorted(protein_results):
             print(*result, sep="\t", file=file)

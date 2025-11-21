@@ -13,7 +13,7 @@ import bioversions
 import networkx as nx
 import pandas as pd
 import pyobo
-from curies import Reference
+from curies import NamableReference, Reference
 from protmapper import uniprot_client
 from protmapper.api import hgnc_id_to_up, hgnc_name_to_id
 from pyobo.sources import expasy
@@ -94,20 +94,20 @@ def get_relations_df(*, use_sub_roles: bool = False, use_inferred: bool = True) 
                     )
 
         elif target_db == "eccode":
-            children_ec_codes = ec_code_to_children.get(target_id)
-            if children_ec_codes is None:
+            children_ec_references: list[NamableReference] = ec_code_to_children.get(target_id, [])
+            if children_ec_references is None:
                 # this is the case for about 15 entries
                 logger.info(f"could not find children of {target_db}:{target_id}")
                 continue
 
-            for sub_target_db, sub_target_id, sub_target_name in children_ec_codes:
+            for child_ec in children_ec_references:
                 x[source_db, source_id].append(
                     (
                         modulation,
-                        DB_TO_TYPE[sub_target_db],
-                        sub_target_db,
-                        sub_target_id,
-                        sub_target_name,
+                        "protein family",
+                        child_ec.prefix,
+                        child_ec.identifier,
+                        child_ec.name,
                     )
                 )
 
@@ -140,7 +140,7 @@ def get_relations_df(*, use_sub_roles: bool = False, use_inferred: bool = True) 
         sub_role_curies = {(role_db, role_id)}
 
         if role_db == "chebi" and use_sub_roles:
-            sub_role_curies |= {c.pair for c in pyobo.get_descendants(role_db, role_id)}
+            sub_role_curies.update(c.pair for c in pyobo.get_descendants(role_db, role_id) or set())
 
         chemical_curies = set(
             itt.chain.from_iterable(
@@ -205,7 +205,7 @@ def _get_famplex() -> dict[str, list[tuple[str, str]]]:
     return dict(famplex_id_to_members)
 
 
-def get_expasy_closure() -> Tuple[nx.DiGraph, Mapping[str, List[Reference]]]:
+def get_expasy_closure() -> Tuple[nx.DiGraph, Mapping[str, List[NamableReference]]]:
     """Get the ExPASy closure map."""
     graph = nx.DiGraph()
     expasy_obo = expasy.ExpasyGetter()

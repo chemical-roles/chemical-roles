@@ -197,12 +197,10 @@ def suggest_pathway_inhibitor_curation() -> None:
 
 def suggest_inhibitor_curation() -> None:
     """Suggest inhibitors for curation."""
-    inhibitors: set[Reference] = pyobo.get_descendants("chebi", INHIBITOR_CHEBI_ID) or set()
-    pathways: set[Reference] = pyobo.get_descendants("chebi", PATHWAY_INHIBITOR_CHEBI_ID) or set()
-    enzyme_inhibitors: set[Reference] = (
-        pyobo.get_descendants("chebi", ENZYME_INHIBITOR_CHEBI_ID) or set()
-    )
-    chebi_references: set[Reference] = inhibitors - pathways - enzyme_inhibitors
+    inhibitors = pyobo.get_descendants("chebi", INHIBITOR_CHEBI_ID) or set()
+    pathways = pyobo.get_descendants("chebi", PATHWAY_INHIBITOR_CHEBI_ID) or set()
+    enzyme_inhibitors = pyobo.get_descendants("chebi", ENZYME_INHIBITOR_CHEBI_ID) or set()
+    chebi_references = inhibitors - pathways - enzyme_inhibitors
     for t in _suggest_xrefs_curation(chebi_references=chebi_references, suffix="inhibitor"):
         print(*t, sep="\t")
 
